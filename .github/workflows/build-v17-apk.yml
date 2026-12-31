@@ -37,6 +37,7 @@ jobs:
           unzip -q "$RUNNER_TEMP/v17.zip" 'Telegram/*' -d "$RUNNER_TEMP/source"
           cd "$RUNNER_TEMP/source/Telegram"
           git clone --depth 1 https://github.com/Arseny271/media.git TMessagesProj_Modules/media
+          git clone --depth 1 https://github.com/dkaraush/jlatexmath-android.git TMessagesProj_Modules/jlatexmath
           printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
           mkdir -p TMessagesProj/config
           keytool -genkeypair -noprompt -keystore TMessagesProj/config/release.keystore \
