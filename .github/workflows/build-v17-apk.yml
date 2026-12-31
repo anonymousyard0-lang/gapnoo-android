@@ -38,6 +38,18 @@ jobs:
           cd "$RUNNER_TEMP/source/Telegram"
           git clone --depth 1 https://github.com/Arseny271/media.git TMessagesProj_Modules/media
           git clone --depth 1 https://github.com/dkaraush/jlatexmath-android.git TMessagesProj_Modules/jlatexmath
+          cat > "$RUNNER_TEMP/force-annotations.gradle" <<'EOF'
+          gradle.beforeProject { project ->
+              project.buildscript.configurations.configureEach {
+                  resolutionStrategy.force 'org.jetbrains:annotations:13.0'
+              }
+          }
+          allprojects {
+              configurations.configureEach {
+                  resolutionStrategy.force 'org.jetbrains:annotations:13.0'
+              }
+          }
+          EOF
           printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
           mkdir -p TMessagesProj/config
           keytool -genkeypair -noprompt -keystore TMessagesProj/config/release.keystore \
@@ -48,7 +60,7 @@ jobs:
             -e 's/^RELEASE_KEY_PASSWORD=.*/RELEASE_KEY_PASSWORD=android/' \
             -e 's/^RELEASE_KEY_ALIAS=.*/RELEASE_KEY_ALIAS=gapnoo-debug/' \
             gradle.properties
-          ./gradlew --no-daemon :TMessagesProj_App:assembleAfatDebug
+          ./gradlew --no-daemon --init-script "$RUNNER_TEMP/force-annotations.gradle" :TMessagesProj_App:assembleAfatDebug
           find TMessagesProj_App/build/outputs/apk -type f -name '*.apk' -exec cp {} "$RUNNER_TEMP/apks/" \;
           test -n "$(find "$RUNNER_TEMP/apks" -maxdepth 1 -type f -name '*.apk' -print -quit)"
 
